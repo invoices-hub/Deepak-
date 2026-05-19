@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frugal Testing AI Content Engine v2.0</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0d0d0d;--ink2:#3a3a3a;--ink3:#6b6b6b;
+  --surf:#ffffff;--surf2:#f5f4f0;--surf3:#eeede8;
+  --navy:#0f1b2d;--gold:#c9a84c;--gold2:#f0d080;
+  --teal:#0a7c6e;--teal2:#d0f0ec;
+  --coral:#c94030;--coral2:#fce8e4;
+  --purple:#5b3fa6;--purple2:#ece8fa;
+  --blue:#1a4fa0;--blue2:#e2ebfa;
+  --border:rgba(0,0,0,0.09);
+}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--surf);color:var(--ink);line-height:1.6;font-size:15px}
+
+.hero{background:var(--navy);color:#fff;padding:64px 52px 52px;position:relative;overflow:hidden}
+.hero-ring{position:absolute;border-radius:50%;border:1px solid rgba(201,168,76,0.15)}
+.hero-ring.r1{width:340px;height:340px;top:-80px;right:-80px}
+.hero-ring.r2{width:200px;height:200px;top:20px;right:80px}
+.hero-eyebrow{font-size:11px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.hero h1{font-size:42px;font-weight:800;line-height:1.1;color:#fff;max-width:540px;margin-bottom:16px;position:relative;z-index:1}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero-sub{font-size:15px;color:rgba(255,255,255,0.6);max-width:460px;position:relative;z-index:1;line-height:1.75}
+.hero-chips{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px;position:relative;z-index:1}
+.chip{font-size:12px;font-weight:500;padding:5px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.7)}
+
+.wrap{max-width:860px;margin:0 auto;padding:56px 44px}
+
+.sec{margin-bottom:64px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.sec-num{font-size:10px;font-weight:700;letter-spacing:0.2em;color:var(--gold);background:var(--navy);padding:4px 9px;border-radius:4px}
+.sec-title{font-size:22px;font-weight:700;color:var(--ink)}
+p{color:var(--ink2);line-height:1.8;margin-bottom:12px}
+p:last-child{margin-bottom:0}
+
+.callout{padding:18px 22px;border-radius:10px;margin:20px 0;border-left:3px solid}
+.callout.gold{background:#faf7ee;border-color:var(--gold)}
+.callout.teal{background:var(--teal2);border-color:var(--teal)}
+.callout.purple{background:var(--purple2);border-color:var(--purple)}
+.callout.coral{background:var(--coral2);border-color:var(--coral)}
+.callout-label{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px}
+.callout.gold .callout-label{color:#7a5800}
+.callout.teal .callout-label{color:var(--teal)}
+.callout.purple .callout-label{color:var(--purple)}
+.callout.coral .callout-label{color:var(--coral)}
+.callout p{font-size:13px;margin:0}
+
+.divider{border:none;border-top:1px solid var(--border);margin:52px 0}
+
+svg.diagram{width:100%;display:block;margin:24px 0}
+
+.training-stepper{margin:28px 0}
+.step-nav{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.step-dot{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:var(--surf2);font-size:12px;font-weight:700;color:var(--ink3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.step-dot.active{background:var(--navy);border-color:var(--navy);color:var(--gold)}
+.step-dot.done{background:var(--teal);border-color:var(--teal);color:#fff}
+.step-panel{border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.step-panel-header{padding:20px 24px;background:var(--navy);display:flex;align-items:flex-start;gap:16px}
+.step-icon{width:40px;height:40px;border-radius:8px;background:rgba(201,168,76,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.step-header-text{}
+.step-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:4px}
+.step-subtitle{font-size:12px;color:rgba(255,255,255,0.5)}
+.step-body{padding:24px;background:var(--surf)}
+.step-desc{font-size:14px;color:var(--ink2);line-height:1.75;margin-bottom:18px}
+.step-diagram-area{background:var(--surf2);border-radius:10px;padding:20px;margin-bottom:18px;min-height:120px;display:flex;align-items:center;justify-content:center}
+.step-diagram-area svg{width:100%;max-width:500px}
+.step-checklist{list-style:none;display:flex;flex-direction:column;gap:8px}
+.step-checklist li{font-size:13px;color:var(--ink2);display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.step-checklist li::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--teal2);border:1.5px solid var(--teal);flex-shrink:0;margin-top:1px}
+.step-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--surf2)}
+.step-footer button{font-size:13px;font-weight:600;padding:8px 20px;border-radius:8px;border:none;cursor:pointer;transition:opacity 0.15s}
+.btn-prev{background:var(--surf3);color:var(--ink2)}
+.btn-next{background:var(--navy);color:var(--gold)}
+.btn-prev:disabled,.btn-next:disabled{opacity:0.35;cursor:not-allowed}
+.step-counter{font-size:12px;color:var(--ink3)}
+
+.agent-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.agent-card{border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden}
+.agent-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.agent-card.founder::before{background:var(--gold)}
+.agent-card.content::before{background:var(--teal)}
+.agent-card.infra::before{background:var(--purple)}
+.agent-card.delivery::before{background:var(--coral)}
+.agent-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:3px 8px;border-radius:4px;margin-bottom:8px}
+.agent-card.founder .agent-tag{background:#faf7ee;color:#7a5800}
+.agent-card.content .agent-tag{background:var(--teal2);color:var(--teal)}
+.agent-card.infra .agent-tag{background:var(--purple2);color:var(--purple)}
+.agent-card.delivery .agent-tag{background:var(--coral2);color:var(--coral)}
+.agent-name{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.agent-desc{font-size:12px;color:var(--ink3);line-height:1.6}
+
+.founder-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+.founder-card{border:1px solid var(--border);border-radius:14px;padding:24px}
+.founder-ava{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0}
+.founder-ava.rg{background:var(--navy);color:var(--gold)}
+.founder-ava.bm{background:#2d1b4e;color:#c9b0ff}
+.f-name{font-weight:700;font-size:15px;color:var(--ink)}
+.f-role{font-size:12px;color:var(--ink3)}
+.f-label{font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink3);margin:14px 0 8px}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:11px;padding:3px 10px;border-radius:20px;background:var(--surf2);border:1px solid var(--border);color:var(--ink2)}
+.pill.hot{background:#faf7ee;border-color:rgba(201,168,76,0.3);color:#7a5800}
+
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+th{font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink3);padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surf2);text-align:left}
+td{padding:11px 14px;border-bottom:1px solid var(--surf3);color:var(--ink2);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td:first-child{font-weight:500;color:var(--ink)}
+
+.doc-footer{background:var(--navy);color:rgba(255,255,255,0.45);text-align:center;padding:32px;font-size:12px;letter-spacing:0.05em}
+.doc-footer strong{color:var(--gold)}
+
+.skill-code{background:#0d1117;border-radius:12px;overflow:hidden;margin:20px 0}
+.skill-code-bar{padding:10px 18px;background:#161b22;border-bottom:1px solid #30363d;display:flex;align-items:center;gap:8px}
+.sk-dot{width:10px;height:10px;border-radius:50%}
+.skill-code-fn{font-size:11px;color:#8b949e;font-family:monospace;margin-left:4px}
+.skill-code-body{padding:18px 22px;font-family:'Courier New',monospace;font-size:12px;line-height:1.85;color:#c9d1d9}
+.sk-c{color:#8b949e}.sk-k{color:#79c0ff}.sk-s{color:#a8daab}.sk-h{color:#e3b341;font-weight:bold}.sk-d{color:#ffa657}
+
+.badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:2px 7px;border-radius:4px;vertical-align:middle}
+.badge.gold{background:#faf7ee;color:#7a5800}
+.badge.teal{background:var(--teal2);color:var(--teal)}
+.badge.coral{background:var(--coral2);color:var(--coral)}
+.badge.purple{background:var(--purple2);color:var(--purple)}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-ring r1"></div>
+  <div class="hero-ring r2"></div>
+  <div class="hero-eyebrow">System Architecture Document · v2.0</div>
+  <h1>Frugal Testing<br><em>AI Content Engine</em></h1>
+  <div class="hero-sub">A multi-agent, persona-aware content system — with complete implementation flow, founder pipelines, and step-by-step agent training process.</div>
+  <div class="hero-chips">
+    <span class="chip">Claude Agents + Skill MDs</span>
+    <span class="chip">LinkedIn + Instagram</span>
+    <span class="chip">Founder-First Design</span>
+    <span class="chip">Human-in-Loop</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="sec">
+    <div class="sec-head"><span class="sec-num">01</span><span class="sec-title">System Architecture — Full Hierarchy Flow</span></div>
+    <p>Three layers: Parent Governance at the top enforcing all global rules, persona Orchestrators in the middle managing each vertical, and Skill Agents at the bottom doing the actual work. Every post passes through all three layers before it can publish.</p>
+
+    <svg class="diagram" viewBox="0 0 800 520" role="img">
+      <title>Frugal Testing AI Content Engine — Full System Architecture</title>
+      <desc>Three-layer hierarchy: Parent Governance, Orchestrators, and Skill Agents</desc>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <rect x="180" y="20" width="440" height="56" rx="10" fill="#0f1b2d" stroke="#c9a84c" stroke-width="1"/>
+      <text x="400" y="43" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff" font-family="system-ui,sans-serif">Parent Governance Agent</text>
+      <text x="400" y="63" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.5)" font-family="system-ui,sans-serif">Global brand rules · Quality gate · Publishing authority</text>
+
+      <line x1="250" y1="76" x2="130" y2="148" stroke="#c9a84c" stroke-width="1" marker-end="url(#arr)" fill="none"/>
+      <line x1="340" y1="76" x2="290" y2="148" stroke="#5b3fa6" stroke-width="1" marker-end="url(#arr)" fill="none"/>
+      <line x1="400" y1="76" x2="450" y2="148" stroke="#0a7c6e" stroke-width="1" marker-end="url(#arr)" fill="none"/>
+      <line x1="510" y1="76" x2="560" y2="148" stroke="#c94030" stroke-width="1" marker-end="url(#arr)" fill="none"/>
+      <line x1="570" y1="76" x2="680" y2="148" stroke="#1a4fa0" stroke-width="1" marker-end="url(#arr)" fill="none"/>
+
+      <rect x="40" y="148" width="168" height="56" rx="8" fill="#faf7ee" stroke="#c9a84c" stroke-width="0.8"/>
+      <text x="124" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#7a5800" font-family="system-ui,sans-serif">Rupesh Garg</text>
+      <text x="124" y="187" text-anchor="middle" font-size="10" fill="#a07830" font-family="system-ui,sans-serif">Founder 1 Orchestrator</text>
+
+      <rect x="218" y="148" width="150" height="56" rx="8" fill="#ece8fa" stroke="#5b3fa6" stroke-width="0.8"/>
+      <text x="293" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#3c2580" font-family="system-ui,sans-serif">Bharti Mam</text>
+      <text x="293" y="187" text-anchor="middle" font-size="10" fill="#5b3fa6" font-family="system-ui,sans-serif">Founder 2 Orchestrator</text>
+
+      <rect x="378" y="148" width="142" height="56" rx="8" fill="#d0f0ec" stroke="#0a7c6e" stroke-width="0.8"/>
+      <text x="449" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#085041" font-family="system-ui,sans-serif">Company Brand</text>
+      <text x="449" y="187" text-anchor="middle" font-size="10" fill="#0a7c6e" font-family="system-ui,sans-serif">Brand Orchestrator</text>
+
+      <rect x="530" y="148" width="118" height="56" rx="8" fill="#fce8e4" stroke="#c94030" stroke-width="0.8"/>
+      <text x="589" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#7a1800" font-family="system-ui,sans-serif">Sales</text>
+      <text x="589" y="187" text-anchor="middle" font-size="10" fill="#c94030" font-family="system-ui,sans-serif">Sales Orchestrator</text>
+
+      <rect x="658" y="148" width="120" height="56" rx="8" fill="#e2ebfa" stroke="#1a4fa0" stroke-width="0.8"/>
+      <text x="718" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#0c2a60" font-family="system-ui,sans-serif">Tech / Non-Tech</text>
+      <text x="718" y="187" text-anchor="middle" font-size="10" fill="#1a4fa0" font-family="system-ui,sans-serif">Tech Orchestrator</text>
+
+      <text x="400" y="244" text-anchor="middle" font-size="10" font-weight="700" fill="#6b6b6b" letter-spacing="0.1em" font-family="system-ui,sans-serif">SKILL AGENTS (PER VERTICAL)</text>
+
+      <rect x="40" y="258" width="164" height="44" rx="7" fill="#f5f4f0" stroke="rgba(0,0,0,0.1)" stroke-width="0.5"/>
+      <text x="122" y="277" text-anchor="middle" font-size="11" font-weight="600" fill="#3a3a3a" font-family="system-ui,sans-serif">Research Agent</text>
+      <text x="122" y="293" text-anchor="middle" font-size="10" fill="#6b6b6b" font-family="system-ui,sans-serif">Fetches news + trends</text>
+
+      <rect x="218" y="258" width="164" height="44" rx="7" fill="#f5f4f0" stroke="rgba(0,0,0,0.1)" stroke-width="0.5"/>
+      <text x="300" y="277" text-anchor="middle" font-size="11" font-weight="600" fill="#3a3a3a" font-family="system-ui,sans-serif">Drafting Agent</text>
+      <text x="300" y="293" text-anchor="middle" font-size="10" fill="#6b6b6b" font-family="system-ui,sans-serif">Hook · body · CTA</text>
+
+      <rect x="396" y="258" width="164" height="44" rx="7" fill="#f5f4f0" stroke="rgba(0,0,0,0.1)" stroke-width="0.5"/>
+      <text x="478" y="277" text-anchor="middle" font-size="11" font-weight="600" fill="#3a3a3a" font-family="system-ui,sans-serif">Tone Check Agent</text>
+      <text x="478" y="293" text-anchor="middle" font-size="10" fill="#6b6b6b" font-family="system-ui,sans-serif">Enforces brand voice</text>
+
+      <rect x="574" y="258" width="120" height="44" rx="7" fill="#f5f4f0" stroke="rgba(0,0,0,0.1)" stroke-width="0.5"/>
+      <text x="634" y="277" text-anchor="middle" font-size="11" font-weight="600" fill="#3a3a3a" font-family="system-ui,sans-serif">Memory Module</text>
+      <text x="634" y="293" text-anchor="middle" font-size="10" fill="#6b6b6b" font-family="system-ui,sans-serif">Stores what works</text>
+
+      <line x1="122" y1="302" x2="260" y2="348" stroke="rgba(0,0,0,0.2)" stroke-width="0.8" marker-end="url(#arr)" fill="none"/>
+      <line x1="300" y1="302" x2="300" y2="348" stroke="rgba(0,0,0,0.2)" stroke-width="0.8" marker-end="url(#arr)" fill="none"/>
+      <line x1="478" y1="302" x2="340" y2="348" stroke="rgba(0,0,0,0.2)" stroke-width="0.8" marker-end="url(#arr)" fill="none"/>
+
+      <rect x="190" y="348" width="220" height="52" rx="8" fill="#fff8e7" stroke="#c9a84c" stroke-width="1"/>
+      <text x="300" y="369" text-anchor="middle" font-size="12" font-weight="700" fill="#7a5800" font-family="system-ui,sans-serif">Human Review Queue</text>
+      <text x="300" y="386" text-anchor="middle" font-size="10" fill="#a07830" font-family="system-ui,sans-serif">Approve · Edit · Reject</text>
+
+      <line x1="300" y1="400" x2="300" y2="442" stroke="#0a7c6e" stroke-width="1" marker-end="url(#arr)" fill="none"/>
+
+      <rect x="190" y="442" width="220" height="52" rx="8" fill="#d0f0ec" stroke="#0a7c6e" stroke-width="1"/>
+      <text x="300" y="463" text-anchor="middle" font-size="12" font-weight="700" fill="#085041" font-family="system-ui,sans-serif">Scheduler + Publisher</text>
+      <text x="300" y="480" text-anchor="middle" font-size="10" fill="#0a7c6e" font-family="system-ui,sans-serif">Optimal time · LinkedIn API</text>
+
+      <path d="M634 302 L634 374 L412 374" stroke="#5b3fa6" stroke-width="0.8" stroke-dasharray="4 3" fill="none" marker-end="url(#arr)"/>
+      <text x="580" y="368" font-size="9" fill="#5b3fa6" font-family="system-ui,sans-serif">feedback loop</text>
+    </svg>
+
+    <div class="callout gold">
+      <div class="callout-label">Key principle</div>
+      <p>Every arrow above is a skill handoff — not code. Each agent receives the previous agent's output, processes it through its own SKILL.md, and passes it forward. The orchestrator is the traffic controller. The governance layer is the final veto.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="sec">
+    <div class="sec-head"><span class="sec-num">02</span><span class="sec-title">Founder Pipeline — Detailed Flow</span></div>
+    <p>Rupesh sir and Bharti mam each get a completely independent pipeline. Nothing from the company brand or sales vertical bleeds into their voice. Here is exactly how one founder post moves from idea to published.</p>
+
+    <svg class="diagram" viewBox="0 0 680 380" role="img">
+      <title>Founder post pipeline — from topic to publish</title>
+      <desc>Sequential flow: LinkedIn ID feed → news pull → topic pick → draft → tone check → human review → schedule → publish</desc>
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <rect x="40" y="30" width="160" height="56" rx="8" fill="#0f1b2d" stroke="#c9a84c" stroke-width="0.8"/>
+      <text x="120" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,sans-serif">Founder Identity</text>
+      <text x="120" y="70" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.5)" font-family="system-ui,sans-serif">SKILL.md loaded</text>
+
+      <line x1="200" y1="58" x2="238" y2="58" stroke="#c9a84c" stroke-width="1" marker-end="url(#arr2)" fill="none"/>
+
+      <rect x="240" y="30" width="148" height="56" rx="8" fill="#e2ebfa" stroke="#1a4fa0" stroke-width="0.8"/>
+      <text x="314" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#0c2a60" font-family="system-ui,sans-serif">Research Agent</text>
+      <text x="314" y="70" text-anchor="middle" font-size="10" fill="#1a4fa0" font-family="system-ui,sans-serif">Pulls topic news</text>
+
+      <line x1="388" y1="58" x2="426" y2="58" stroke="#1a4fa0" stroke-width="1" marker-end="url(#arr2)" fill="none"/>
+
+      <rect x="428" y="30" width="148" height="56" rx="8" fill="#ece8fa" stroke="#5b3fa6" stroke-width="0.8"/>
+      <text x="502" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#3c2580" font-family="system-ui,sans-serif">Drafting Agent</text>
+      <text x="502" y="70" text-anchor="middle" font-size="10" fill="#5b3fa6" font-family="system-ui,sans-serif">Hook · body · CTA</text>
+
+      <line x1="502" y1="86" x2="502" y2="148" stroke="#5b3fa6" stroke-width="1" marker-end="url(#arr2)" fill="none"/>
+
+      <rect x="390" y="150" width="224" height="56" rx="8" fill="#fce8e4" stroke="#c94030" stroke-width="0.8"/>
+      <text x="502" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="#7a1800" font-family="system-ui,sans-serif">Tone Check Agent</text>
+      <text x="502" y="190" text-anchor="middle" font-size="10" fill="#c94030" font-family="system-ui,sans-serif">Checks vs persona SKILL.md</text>
+
+      <line x1="390" y1="178" x2="352" y2="178" stroke="#c94030" stroke-width="1" marker-end="url(#arr2)" fill="none"/>
+
+      <rect x="180" y="150" width="170" height="56" rx="8" fill="#fff8e7" stroke="#c9a84c" stroke-width="1"/>
+      <text x="265" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="#7a5800" font-family="system-ui,sans-serif">Human Review</text>
+      <text x="265" y="190" text-anchor="middle" font-size="10" fill="#a07830" font-family="system-ui,sans-serif">Approve / Edit / Reject</text>
+
+      <rect x="40" y="150" width="130" height="56" rx="8" fill="#f5f4f0" stroke="rgba(0,0,0,0.12)" stroke-width="0.8"/>
+      <text x="105" y="172" text-anchor="middle" font-size="11" font-weight="600" fill="#3a3a3a" font-family="system-ui,sans-serif">Reject → Loop</text>
+      <text x="105" y="190" text-anchor="middle" font-size="10" fill="#6b6b6b" font-family="system-ui,sans-serif">Back to drafting</text>
+      <line x1="180" y1="178" x2="172" y2="178" stroke="rgba(0,0,0,0.3)" stroke-width="0.8" stroke-dasharray="3 2" marker-end="url(#arr2)" fill="none"/>
+
+      <line x1="265" y1="206" x2="265" y2="268" stroke="#0a7c6e" stroke-width="1" marker-end="url(#arr2)" fill="none"/>
+      <text x="278" y="242" font-size="9" fill="#0a7c6e" font-family="system-ui,sans-serif">approved</text>
+
+      <rect x="155" y="270" width="220" height="56" rx="8" fill="#d0f0ec" stroke="#0a7c6e" stroke-width="1"/>
+      <text x="265" y="292" text-anchor="middle" font-size="12" font-weight="700" fill="#085041" font-family="system-ui,sans-serif">Scheduler Agent</text>
+      <text x="265" y="310" text-anchor="middle" font-size="10" fill="#0a7c6e" font-family="system-ui,sans-serif">Optimal time picked</text>
+
+      <line x1="375" y1="298" x2="412" y2="298" stroke="#0a7c6e" stroke-width="1" marker-end="url(#arr2)" fill="none"/>
+
+      <rect x="414" y="270" width="180" height="56" rx="8" fill="#0f1b2d" stroke="#c9a84c" stroke-width="0.8"/>
+      <text x="504" y="292" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,sans-serif">Publisher Agent</text>
+      <text x="504" y="310" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.5)" font-family="system-ui,sans-serif">Posts via LinkedIn API</text>
+
+      <path d="M594 298 L630 298 L630 58 L578 58" stroke="#5b3fa6" stroke-width="0.7" stroke-dasharray="4 3" fill="none" marker-end="url(#arr2)"/>
+      <text x="636" y="190" font-size="9" fill="#5b3fa6" font-family="system-ui,sans-serif">memory</text>
+      <text x="636" y="202" font-size="9" fill="#5b3fa6" font-family="system-ui,sans-serif">feedback</text>
+    </svg>
+
+    <div class="founder-row">
+      <div class="founder-card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <div class="founder-ava rg">RG</div>
+          <div><div class="f-name">Rupesh Garg</div><div class="f-role">Co-Founder · linkedin.com/in/rupeshgarg</div></div>
+        </div>
+        <div class="f-label">Skill topics fed in</div>
+        <div class="pill-row">
+          <span class="pill hot">AI &amp; LLMs</span><span class="pill hot">Agentic systems</span>
+          <span class="pill">Personal stories</span><span class="pill">Startup growth</span><span class="pill">Testing trends</span>
+        </div>
+        <div class="f-label">Post tone signature</div>
+        <div class="pill-row">
+          <span class="pill">Hook-driven</span><span class="pill">First-person</span><span class="pill">Peer-level</span>
+        </div>
+      </div>
+      <div class="founder-card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <div class="founder-ava bm">BM</div>
+          <div><div class="f-name">Bharti Mam</div><div class="f-role">Co-Founder · linkedin.com/in/bharti81</div></div>
+        </div>
+        <div class="f-label">Skill topics fed in</div>
+        <div class="pill-row">
+          <span class="pill hot">QA strategy</span><span class="pill hot">Women in tech</span>
+          <span class="pill">Team culture</span><span class="pill">Mentorship</span><span class="pill">Quality vision</span>
+        </div>
+        <div class="f-label">Post tone signature</div>
+        <div class="pill-row">
+          <span class="pill">Empathy-led</span><span class="pill">Community-first</span><span class="pill">Declarative</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="sec">
+    <div class="sec-head"><span class="sec-num">03</span><span class="sec-title">How to Train an Agent — Interactive Steps</span></div>
+    <p>This is the exact process to go from zero to a fully trained, persona-accurate agent. Click through each step — each one has a visual and a checklist of what to actually do.</p>
+
+    <div class="training-stepper">
+      <div class="step-nav" id="stepNav"></div>
+      <div class="step-panel" id="stepPanel"></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="sec">
+    <div class="sec-head"><span class="sec-num">04</span><span class="sec-title">Skill MD — Example File Structure</span></div>
+    <p>Every agent's identity lives in one file. This is what a founder SKILL.md looks like in practice — the agent reads this before every single draft it produces.</p>
+
+    <div class="skill-code">
+      <div class="skill-code-bar">
+        <div class="sk-dot" style="background:#ff5f56"></div>
+        <div class="sk-dot" style="background:#ffbd2e"></div>
+        <div class="sk-dot" style="background:#27c93f"></div>
+        <span class="skill-code-fn">rupesh_garg_founder.SKILL.md</span>
+      </div>
+      <div class="skill-code-body">
+<span class="sk-d">---</span><br>
+<span class="sk-k">name:</span> <span class="sk-s">rupesh_garg_founder</span><br>
+<span class="sk-k">persona:</span> <span class="sk-s">Rupesh Garg, Co-Founder Frugal Testing</span><br>
+<span class="sk-k">linkedin_id:</span> <span class="sk-s">rupeshgarg</span><br>
+<span class="sk-k">channel:</span> <span class="sk-s">linkedin</span><br>
+<span class="sk-k">priority:</span> <span class="sk-s">founder-tier</span><br>
+<span class="sk-d">---</span><br><br>
+
+<span class="sk-h">## Identity</span><br>
+You write as Rupesh Garg — Co-Founder of Frugal Testing.<br>
+You are a builder and practitioner. Not a pundit.<br>
+Your voice is direct, warm, and rooted in real experience.<br><br>
+
+<span class="sk-h">## Core Topics</span><br>
+<span class="sk-d">-</span> AI, LLMs, Agentic systems — your primary passion<br>
+<span class="sk-d">-</span> Startup growth, team culture, founder life<br>
+<span class="sk-d">-</span> Software testing and the future of QA<br>
+<span class="sk-d">-</span> Personal stories with a clear lesson inside<br><br>
+
+<span class="sk-h">## Post Format Rules</span><br>
+<span class="sk-d">-</span> Always open with a hook: one punchy sentence or bold question<br>
+<span class="sk-d">-</span> Body: 3–5 short paragraphs, max 2 sentences each<br>
+<span class="sk-d">-</span> Close with one clear insight or soft CTA<br>
+<span class="sk-d">-</span> 3–5 hashtags — specific, never generic<br>
+<span class="sk-d">-</span> No bullet lists in the body<br><br>
+
+<span class="sk-h">## Tone Constraints</span><br>
+<span class="sk-d">-</span> Never motivational-poster language: no "hustle", no "grind"<br>
+<span class="sk-d">-</span> Every claim grounded in real experience<br>
+<span class="sk-d">-</span> Peer-level tone — not teaching, not preaching<br>
+<span class="sk-d">-</span> Avoid AI openers: "In today's world..." is banned<br><br>
+
+<span class="sk-h">## Style References</span><br>
+<span class="sk-c"># Top creators Rupesh follows — feed their LinkedIn IDs here</span><br>
+<span class="sk-d">-</span> [linkedin_id_1] — direct storytelling, no fluff<br>
+<span class="sk-d">-</span> [linkedin_id_2] — technical depth, accessible language<br><br>
+
+<span class="sk-h">## Example Posts</span><br>
+<span class="sk-c"># Paste 5–10 real posts from Rupesh sir's LinkedIn here</span><br>
+<span class="sk-c"># Label each: what worked, what got engagement, why</span><br><br>
+
+<span class="sk-h">## Memory Block</span><br>
+<span class="sk-c"># Updated after every post cycle by Memory Module</span><br>
+<span class="sk-k">best_format:</span> <span class="sk-s">personal story + AI insight</span><br>
+<span class="sk-k">top_topic:</span> <span class="sk-s">LLM agents in testing workflows</span><br>
+<span class="sk-k">best_days:</span> <span class="sk-s">Tuesday, Thursday</span><br>
+<span class="sk-k">avg_engagement:</span> <span class="sk-s">updating...</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="sec">
+    <div class="sec-head"><span class="sec-num">05</span><span class="sec-title">Agent Roles at a Glance</span></div>
+    <div class="agent-grid">
+      <div class="agent-card founder">
+        <span class="agent-tag">Founder flow</span>
+        <div class="agent-name">Founder Orchestrator</div>
+        <div class="agent-desc">Manages the full pipeline for one founder. Picks topic from news pull, briefs research, reviews draft before human gate. Runs completely independently per founder.</div>
+      </div>
+      <div class="agent-card content">
+        <span class="agent-tag">Content</span>
+        <div class="agent-name">Research Agent</div>
+        <div class="agent-desc">Pulls latest news on the persona's interest topics. Scores by relevance. Returns top 3 content angles with source links for the drafting agent to use.</div>
+      </div>
+      <div class="agent-card content">
+        <span class="agent-tag">Content</span>
+        <div class="agent-name">Drafting Agent</div>
+        <div class="agent-desc">Writes the full post — hook, body, CTA, hashtags — using the loaded SKILL.md as its identity layer. Never writes in a generic brand voice.</div>
+      </div>
+      <div class="agent-card infra">
+        <span class="agent-tag">Infrastructure</span>
+        <div class="agent-name">Tone Check Agent</div>
+        <div class="agent-desc">Compares draft against persona SKILL.md. Flags off-brand phrases, AI-sounding openers, vague claims. Returns pass or edit list with specific line-level notes.</div>
+      </div>
+      <div class="agent-card infra">
+        <span class="agent-tag">Infrastructure</span>
+        <div class="agent-name">Memory Module</div>
+        <div class="agent-desc">Logs engagement data after each post. Tracks format performance, topic resonance, best posting days. Updates the SKILL.md memory block automatically each cycle.</div>
+      </div>
+      <div class="agent-card delivery">
+        <span class="agent-tag">Delivery</span>
+        <div class="agent-name">Scheduler + Publisher</div>
+        <div class="agent-desc">Picks optimal post time per account using historical engagement data. Posts via LinkedIn API only after human approval comes through the review queue.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="sec">
+    <div class="sec-head"><span class="sec-num">06</span><span class="sec-title">Framework &amp; Tooling Stack</span></div>
+    <table>
+      <thead><tr><th>Layer</th><th>Tool</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>Agent Runtime</td><td>Claude API + SKILL.md prompts</td><td>Runs all agent types — research, drafting, tone check</td></tr>
+        <tr><td>Orchestration</td><td>n8n or Make.com</td><td>Routes tasks between agents, triggers pipelines on schedule</td></tr>
+        <tr><td>News Pull</td><td>Perplexity API or RSS + web_search</td><td>Fetches latest topic-relevant news per persona</td></tr>
+        <tr><td>Human Review Queue</td><td>Notion or Airtable</td><td>Approve / edit / reject gate before scheduling</td></tr>
+        <tr><td>Scheduler</td><td>Buffer or LinkedIn native</td><td>Optimal-time publishing per account</td></tr>
+        <tr><td>Publisher</td><td>LinkedIn API via n8n</td><td>Auto-posts after approval, returns engagement metrics</td></tr>
+        <tr><td>Memory Store</td><td>Notion DB or Airtable</td><td>Logs performance data, feeds back into SKILL.md</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <div class="sec">
+    <div class="sec-head"><span class="sec-num">07</span><span class="sec-title">Content Verticals &amp; Cadence</span></div>
+    <table>
+      <thead><tr><th>Vertical</th><th>Voice</th><th>Audience</th><th>Cadence</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge gold">Founder · Rupesh</span></td><td>Rupesh Garg personally</td><td>CTOs, AI practitioners, tech leads</td><td>3x / week</td></tr>
+        <tr><td><span class="badge purple">Founder · Bharti</span></td><td>Bharti Mam personally</td><td>QA community, women in tech</td><td>2x / week</td></tr>
+        <tr><td><span class="badge teal">Company Brand</span></td><td>Frugal Testing (we)</td><td>B2B: CTOs, VPs, Product Owners</td><td>Daily</td></tr>
+        <tr><td><span class="badge coral">Sales</span></td><td>Frugal Testing sales voice</td><td>Decision makers, procurement</td><td>3x / week</td></tr>
+        <tr><td><span class="badge teal">Tech / QA</span></td><td>Frugal Testing tech team</td><td>Engineers, QA practitioners</td><td>3x / week</td></tr>
+        <tr><td><span class="badge purple">Non-Tech</span></td><td>Frugal Testing brand</td><td>General LinkedIn, business audience</td><td>2x / week</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout teal">
+      <div class="callout-label">Expansion path</div>
+      <p>Same skill architecture, different publishing agent. Once this works on LinkedIn, the persona layer stays fixed — you just swap the publisher for Instagram, newsletter, or WhatsApp broadcast. Build once, distribute everywhere.</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="doc-footer">
+  <strong>Frugal Testing · AI Content Engine v2.0</strong> &nbsp;·&nbsp; System Architecture &amp; Implementation Document &nbsp;·&nbsp; Confidential · Internal Use
+</div>
+
+<script>
+const steps = [
+  {
+    icon:'📋', title:'Collect persona data', sub:'Before writing any skill',
+    desc:'Pull 30–50 real posts from the founder or vertical. Identify what topics repeat, what emotional tone they use, what formats get engagement, and what phrasing sounds authentically like them.',
+    checks:['Pull last 30–50 LinkedIn posts from the founder profile','Note recurring topics, phrases, and structural patterns','Identify the 5 posts with highest engagement and analyse why','List what they never say — the boundaries matter as much as the voice'],
+    svg:`<svg viewBox="0 0 480 140" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <rect x="10" y="40" width="120" height="56" rx="8" fill="#0f1b2d" stroke="#c9a84c" stroke-width="0.8"/>
+      <text x="70" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">LinkedIn Profile</text>
+      <text x="70" y="79" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.5)" font-family="system-ui,sans-serif">30–50 posts</text>
+      <line x1="130" y1="68" x2="168" y2="68" stroke="#c9a84c" stroke-width="1" marker-end="url(#a3)" fill="none"/>
+      <rect x="170" y="40" width="130" height="56" rx="8" fill="#ece8fa" stroke="#5b3fa6" stroke-width="0.8"/>
+      <text x="235" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#3c2580" font-family="system-ui,sans-serif">Pattern Analysis</text>
+      <text x="235" y="79" text-anchor="middle" font-size="10" fill="#5b3fa6" font-family="system-ui,sans-serif">Topics · tone · format</text>
+      <line x1="300" y1="68" x2="338" y2="68" stroke="#5b3fa6" stroke-width="1" marker-end="url(#a3)" fill="none"/>
+      <rect x="340" y="40" width="130" height="56" rx="8" fill="#d0f0ec" stroke="#0a7c6e" stroke-width="0.8"/>
+      <text x="405" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#085041" font-family="system-ui,sans-serif">Persona Map</text>
+      <text x="405" y="79" text-anchor="middle" font-size="10" fill="#0a7c6e" font-family="system-ui,sans-serif">Ready for SKILL.md</text>
+    </svg>`
+  },
+  {
+    icon:'📝', title:'Write the SKILL.md', sub:'The agent identity file',
+    desc:'Using the persona map you built, write the SKILL.md file. This single document IS the agent\'s entire identity. Every draft it produces will be filtered through this file first.',
+    checks:['Fill in Identity, Core Topics, Post Format Rules, Tone Constraints','Add Style References: paste the LinkedIn IDs of 5 creators they follow','Leave the Memory Block empty — it fills automatically over time','Save it as [name].SKILL.md — one file per persona, no exceptions'],
+    svg:`<svg viewBox="0 0 480 140" xmlns="http://www.w3.org/2000/svg">
+      <rect x="60" y="20" width="360" height="100" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="0.8"/>
+      <rect x="60" y="20" width="360" height="28" rx="10" fill="#161b22"/>
+      <text x="80" y="39" font-size="10" fill="#8b949e" font-family="monospace">founder.SKILL.md</text>
+      <text x="80" y="72" font-size="10" fill="#79c0ff" font-family="monospace">name: rupesh_garg_founder</text>
+      <text x="80" y="88" font-size="10" fill="#e3b341" font-family="monospace">## Identity · Topics · Format · Tone</text>
+      <text x="80" y="104" font-size="10" fill="#a8daab" font-family="monospace">## Style References · Example Posts · Memory</text>
+    </svg>`
+  },
+  {
+    icon:'📌', title:'Feed example posts', sub:'Show don\'t just tell',
+    desc:'Paste 5–10 real posts written in the persona\'s voice directly into the SKILL.md under "Example Posts". These are demonstrations of what good output looks like — not templates to copy.',
+    checks:['Select posts with highest engagement from step 1','Paste them verbatim inside the SKILL.md Example Posts section','Add a one-line note per post: what made it work','Include at least one story post, one insight post, one announcement post'],
+    svg:`<svg viewBox="0 0 480 140" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="20" width="140" height="100" rx="8" fill="#fff8e7" stroke="#c9a84c" stroke-width="0.8"/>
+      <text x="80" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#7a5800" font-family="system-ui,sans-serif">Real Post #1</text>
+      <text x="80" y="68" text-anchor="middle" font-size="10" fill="#a07830" font-family="system-ui,sans-serif">High engagement</text>
+      <text x="80" y="85" text-anchor="middle" font-size="9" fill="#c9a84c" font-family="system-ui,sans-serif">Story format</text>
+      <rect x="170" y="20" width="140" height="100" rx="8" fill="#fff8e7" stroke="#c9a84c" stroke-width="0.8"/>
+      <text x="240" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#7a5800" font-family="system-ui,sans-serif">Real Post #2</text>
+      <text x="240" y="68" text-anchor="middle" font-size="10" fill="#a07830" font-family="system-ui,sans-serif">AI insight</text>
+      <text x="240" y="85" text-anchor="middle" font-size="9" fill="#c9a84c" font-family="system-ui,sans-serif">Hook format</text>
+      <rect x="330" y="20" width="140" height="100" rx="8" fill="#fff8e7" stroke="#c9a84c" stroke-width="0.8"/>
+      <text x="400" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#7a5800" font-family="system-ui,sans-serif">Real Post #3</text>
+      <text x="400" y="68" text-anchor="middle" font-size="10" fill="#a07830" font-family="system-ui,sans-serif">Announcement</text>
+      <text x="400" y="85" text-anchor="middle" font-size="9" fill="#c9a84c" font-family="system-ui,sans-serif">CTA format</text>
+    </svg>`
+  },
+  {
+    icon:'🔗', title:'Link style references', sub:'Who they sound like',
+    desc:'Add the LinkedIn IDs of 3–5 creators the founder follows and whose style resonates with them. Annotate each with what specific element to learn from — tone, format, depth, or structure.',
+    checks:['Ask the founder: whose LinkedIn posts do you actually enjoy reading?','Find their top 5 engagement interactions — who do they comment on?','Add each LinkedIn ID to SKILL.md under Style References','Write one line per creator: what element their style contributes'],
+    svg:`<svg viewBox="0 0 480 140" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <circle cx="70" cy="70" r="30" fill="#ece8fa" stroke="#5b3fa6" stroke-width="0.8"/>
+      <text x="70" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#3c2580" font-family="system-ui,sans-serif">Creator</text>
+      <text x="70" y="80" text-anchor="middle" font-size="9" fill="#5b3fa6" font-family="system-ui,sans-serif">Ref #1</text>
+      <circle cx="170" cy="70" r="30" fill="#ece8fa" stroke="#5b3fa6" stroke-width="0.8"/>
+      <text x="170" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#3c2580" font-family="system-ui,sans-serif">Creator</text>
+      <text x="170" y="80" text-anchor="middle" font-size="9" fill="#5b3fa6" font-family="system-ui,sans-serif">Ref #2</text>
+      <circle cx="270" cy="70" r="30" fill="#ece8fa" stroke="#5b3fa6" stroke-width="0.8"/>
+      <text x="270" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#3c2580" font-family="system-ui,sans-serif">Creator</text>
+      <text x="270" y="80" text-anchor="middle" font-size="9" fill="#5b3fa6" font-family="system-ui,sans-serif">Ref #3</text>
+      <line x1="300" y1="70" x2="358" y2="70" stroke="#5b3fa6" stroke-width="1" marker-end="url(#a4)" fill="none"/>
+      <rect x="360" y="44" width="110" height="52" rx="8" fill="#0f1b2d" stroke="#c9a84c" stroke-width="0.8"/>
+      <text x="415" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">SKILL.md</text>
+      <text x="415" y="82" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.5)" font-family="system-ui,sans-serif">Style refs loaded</text>
+    </svg>`
+  },
+  {
+    icon:'🧪', title:'Run calibration drafts', sub:'Test and refine the skill',
+    desc:'Give the agent a topic and ask it to draft 3 posts. Compare the output against the founder\'s real voice. Find the gaps — too formal, wrong structure, missing the hook — and tighten the SKILL.md until it sounds right.',
+    checks:['Prompt: "Draft 3 LinkedIn posts about [topic] as Rupesh Garg"','Compare each draft against a real Rupesh sir post side by side','Note every phrase that sounds off or generic','Update SKILL.md Tone Constraints — be specific about what to avoid','Repeat until 2 out of 3 drafts feel natural without editing'],
+    svg:`<svg viewBox="0 0 480 140" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <rect x="10" y="40" width="100" height="56" rx="8" fill="#0f1b2d" stroke="#c9a84c" stroke-width="0.8"/>
+      <text x="60" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">Agent Draft</text>
+      <text x="60" y="78" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.5)" font-family="system-ui,sans-serif">3 versions</text>
+      <line x1="110" y1="68" x2="148" y2="68" stroke="#c9a84c" stroke-width="1" marker-end="url(#a5)" fill="none"/>
+      <rect x="150" y="40" width="110" height="56" rx="8" fill="#fce8e4" stroke="#c94030" stroke-width="0.8"/>
+      <text x="205" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="#7a1800" font-family="system-ui,sans-serif">Human Review</text>
+      <text x="205" y="78" text-anchor="middle" font-size="9" fill="#c94030" font-family="system-ui,sans-serif">Compare vs real</text>
+      <line x1="260" y1="68" x2="298" y2="68" stroke="#c94030" stroke-width="1" marker-end="url(#a5)" fill="none"/>
+      <rect x="300" y="40" width="110" height="56" rx="8" fill="#d0f0ec" stroke="#0a7c6e" stroke-width="0.8"/>
+      <text x="355" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="#085041" font-family="system-ui,sans-serif">Update Skill</text>
+      <text x="355" y="78" text-anchor="middle" font-size="9" fill="#0a7c6e" font-family="system-ui,sans-serif">Tighten constraints</text>
+      <path d="M355 96 L355 120 L60 120 L60 96" stroke="#0a7c6e" stroke-width="0.8" stroke-dasharray="3 2" fill="none" marker-end="url(#a5)"/>
+      <text x="200" y="115" text-anchor="middle" font-size="9" fill="#0a7c6e" font-family="system-ui,sans-serif">repeat until natural</text>
+    </svg>`
+  },
+  {
+    icon:'💾', title:'Activate the memory loop', sub:'The system that learns',
+    desc:'After the first 4–6 posts go live, log engagement data back into the SKILL.md memory block. Track which formats, topics, and days perform best. The agent uses this to bias future drafts toward proven patterns.',
+    checks:['After each post: log impressions, comments, reposts in Notion/Airtable','Every 2 weeks: update the SKILL.md Memory Block with top performers','Track: best format, best topic category, best posting day per persona','Over time: drafting agent automatically skews toward winning patterns'],
+    svg:`<svg viewBox="0 0 480 140" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <rect x="20" y="44" width="120" height="52" rx="8" fill="#0f1b2d" stroke="#c9a84c" stroke-width="0.8"/>
+      <text x="80" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">Post Published</text>
+      <text x="80" y="82" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.5)" font-family="system-ui,sans-serif">LinkedIn live</text>
+      <line x1="140" y1="70" x2="178" y2="70" stroke="#c9a84c" stroke-width="1" marker-end="url(#a6)" fill="none"/>
+      <rect x="180" y="44" width="120" height="52" rx="8" fill="#e2ebfa" stroke="#1a4fa0" stroke-width="0.8"/>
+      <text x="240" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#0c2a60" font-family="system-ui,sans-serif">Engagement Log</text>
+      <text x="240" y="82" text-anchor="middle" font-size="9" fill="#1a4fa0" font-family="system-ui,sans-serif">Notion / Airtable</text>
+      <line x1="300" y1="70" x2="338" y2="70" stroke="#1a4fa0" stroke-width="1" marker-end="url(#a6)" fill="none"/>
+      <rect x="340" y="44" width="120" height="52" rx="8" fill="#d0f0ec" stroke="#0a7c6e" stroke-width="0.8"/>
+      <text x="400" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#085041" font-family="system-ui,sans-serif">SKILL.md Update</text>
+      <text x="400" y="82" text-anchor="middle" font-size="9" fill="#0a7c6e" font-family="system-ui,sans-serif">Memory block filled</text>
+      <path d="M400 96 L400 126 L80 126 L80 96" stroke="#0a7c6e" stroke-width="0.8" stroke-dasharray="3 2" fill="none" marker-end="url(#a6)"/>
+      <text x="240" y="121" text-anchor="middle" font-size="9" fill="#0a7c6e" font-family="system-ui,sans-serif">continuous improvement loop</text>
+    </svg>`
+  },
+  {
+    icon:'✅', title:'Set the human review gate', sub:'Control before every publish',
+    desc:'No post ever publishes without human approval. After tone check clears, the draft enters a review queue. The reviewer approves as-is, edits, or rejects. Only then does the scheduler pick a time and publish.',
+    checks:['Set up Notion or Airtable as the review queue','Each draft appears with: post text, topic source, tone check result','Reviewer actions: Approve / Edit + Approve / Reject (returns to drafting)','Only approved posts reach the scheduler — this gate is non-negotiable'],
+    svg:`<svg viewBox="0 0 480 140" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <rect x="10" y="44" width="110" height="52" rx="8" fill="#f5f4f0" stroke="rgba(0,0,0,0.12)" stroke-width="0.8"/>
+      <text x="65" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#3a3a3a" font-family="system-ui,sans-serif">Tone Checked</text>
+      <text x="65" y="82" text-anchor="middle" font-size="9" fill="#6b6b6b" font-family="system-ui,sans-serif">Draft cleared</text>
+      <line x1="120" y1="70" x2="158" y2="70" stroke="rgba(0,0,0,0.3)" stroke-width="1" marker-end="url(#a7)" fill="none"/>
+      <rect x="160" y="36" width="160" height="68" rx="8" fill="#fff8e7" stroke="#c9a84c" stroke-width="1.2"/>
+      <text x="240" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#7a5800" font-family="system-ui,sans-serif">Human Review</text>
+      <text x="240" y="75" text-anchor="middle" font-size="10" fill="#a07830" font-family="system-ui,sans-serif">Approve · Edit · Reject</text>
+      <text x="240" y="92" text-anchor="middle" font-size="9" fill="#c9a84c" font-family="system-ui,sans-serif">THE GATE</text>
+      <line x1="320" y1="62" x2="358" y2="62" stroke="#0a7c6e" stroke-width="1" marker-end="url(#a7)" fill="none"/>
+      <text x="348" y="56" font-size="9" fill="#0a7c6e" font-family="system-ui,sans-serif">approved</text>
+      <rect x="360" y="44" width="110" height="52" rx="8" fill="#d0f0ec" stroke="#0a7c6e" stroke-width="0.8"/>
+      <text x="415" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#085041" font-family="system-ui,sans-serif">Scheduler</text>
+      <text x="415" y="82" text-anchor="middle" font-size="9" fill="#0a7c6e" font-family="system-ui,sans-serif">Publish queue</text>
+      <line x1="240" y1="104" x2="240" y2="128" stroke="#c94030" stroke-width="0.8" stroke-dasharray="3 2" marker-end="url(#a7)" fill="none"/>
+      <text x="255" y="120" font-size="9" fill="#c94030" font-family="system-ui,sans-serif">rejected → back to draft</text>
+    </svg>`
+  }
+];
+
+let current = 0;
+
+function renderNav(){
+  const nav = document.getElementById('stepNav');
+  nav.innerHTML = steps.map((s,i)=>`<div class="step-dot ${i<current?'done':i===current?'active':''}" onclick="goStep(${i})">${i<current?'✓':i+1}</div>`).join('');
+}
+
+function renderPanel(){
+  const s = steps[current];
+  document.getElementById('stepPanel').innerHTML = `
+    <div class="step-panel-header">
+      <div class="step-icon">${s.icon}</div>
+      <div class="step-header-text">
+        <div class="step-title">Step ${current+1}: ${s.title}</div>
+        <div class="step-subtitle">${s.sub}</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p class="step-desc">${s.desc}</p>
+      <div class="step-diagram-area">${s.svg}</div>
+      <ul class="step-checklist">${s.checks.map(c=>`<li>${c}</li>`).join('')}</ul>
+    </div>
+    <div class="step-footer">
+      <button class="btn-prev" onclick="goStep(${current-1})" ${current===0?'disabled':''}>← Previous</button>
+      <span class="step-counter">${current+1} of ${steps.length}</span>
+      <button class="btn-next" onclick="goStep(${current+1})" ${current===steps.length-1?'disabled':''}>${current===steps.length-1?'Done':'Next →'}</button>
+    </div>
+  `;
+}
+
+function goStep(n){
+  if(n<0||n>=steps.length)return;
+  current=n;
+  renderNav();renderPanel();
+}
+
+renderNav();renderPanel();
+</script>
+
+</body>
+</html>
